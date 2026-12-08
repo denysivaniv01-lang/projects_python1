@@ -6,35 +6,27 @@ import torch.optim as optim
 import torchvision
 import torchvision.transforms as transforms
 
+from lab1_data import train_dataset, test_dataset
+
 
 class SimpleNet(nn.Module):
     def __init__(self):
         super(SimpleNet, self).__init__()
-        self.fc1 = nn.Linear(784, 128)
-        self.fc2 = nn.Linear(128, 64)
-        self.fc3 = nn.Linear(64, 10)
+        self.fc1 = nn.Linear(784, 256)
+        self.fc2 = nn.Linear(256, 128)
+        self.fc3 = nn.Linear(128, 64)
+        self.fc4 = nn.Linear(64, 10)
 
     def forward(self, x):
         x = x.view(-1, 784)
         x = F.relu(self.fc1(x))
         x = F.relu(self.fc2(x))
-        x = self.fc3(x)
+        x = F.relu(self.fc3(x))
+        x = self.fc4(x)
         return x
 
 
 if __name__ == "__main__":
-    transform = transforms.Compose([
-        transforms.ToTensor(),
-        transforms.Normalize((0.5,), (0.5,))
-    ])
-
-    train_dataset = torchvision.datasets.MNIST(
-        root='./data', train=True, download=True, transform=transform
-    )
-    test_dataset = torchvision.datasets.MNIST(
-        root='./data', train=False, download=True, transform=transform
-    )
-
     batch_size = 64
     train_loader = torch.utils.data.DataLoader(
         train_dataset, batch_size=batch_size, shuffle=True
@@ -42,11 +34,20 @@ if __name__ == "__main__":
     test_loader = torch.utils.data.DataLoader(
         test_dataset, batch_size=batch_size, shuffle=False
     )
-
     model = SimpleNet()
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=0.001)
-    num_epochs = 5
+    while True:
+        try:
+            N = int(input("Введіть кількість епох (N): "))
+            if N > 0:
+                break
+            print("Кількість епох має бути більшою за 0.")
+        except Exception:
+            print("Будь ласка, введіть тільки ціле число.")
+
+    print(f"Кількість епох: {N}")
+    num_epochs = N
 
     start_time = time.time()
 
